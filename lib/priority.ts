@@ -1,0 +1,51 @@
+import { addWorkingDays, formatDate, workingDaysBetween } from "./dates";
+import { STAGES, STAGE_LABELS, dueDate, type Order } from "./domain";
+
+export interface Pick {
+  order: Order;
+  /** 0 = can still be saved, 1 = deadline already missed, 2 = not urgent yet. */
+  tier: 0 | 1 | 2;
+  deadline: string;
+  stepsLeft: number;
+  why: string;
+}
+
+function assess(order: Order, today: string): Pick {
+  const due = dueDate(order);
+  const customerIsSooner = order.neededBy !== null && order.neededBy < due;
+  const deadline = customerIsSooner ? order.neededBy! : due;
+  const source = customerIsSooner ? "customer needs it" : "due";
+
+  const current = order.stage === "ON_HOLD" ? order.heldFrom! : order.stage;
+  const stepsLeft = STAGES.length - 1 - STAGES.indexOf(current);
+
+  const tier = deadline < today ? 1 : deadline <= addWorkingDays(today, 2) ? 0 : 2;
+  const days = Math.abs(workingDaysBetween(today, deadline));
+  const span = `${days} working ${days === 1 ? "day" : "days"}`;
+  const timing = tier === 1 ? `missed (${span} ago)` : deadline === today ? "today" : `in ${span}`;
+
+  const hold = order.stage === "ON_HOLD" ? ` On hold: ${order.holdReason ?? "no reason recorded"}.` : "";
+  const why =
+    `${source[0].toUpperCase()}${source.slice(1)} ${formatDate(deadline)}, ${timing}. ` +
+    `${stepsLeft} step(s) left after ${STAGE_LABELS[current]}.${hold}`;
+
+  return { order, tier, deadline, stepsLeft, why };
+}
+
+/**
+ * Deliberately a short sort rather than a weighted score, so it can be explained:
+ * save what can still be saved, then recover what is missed, then work ahead.
+ */
+export function rankOrders(orders: Order[], today: string, limit = 10): Pick[] {
+  return orders
+    .filter((o) => o.stage !== "DELIVERED")
+    .map((o) => assess(o, today))
+    .sort(
+      (a, b) =>
+        a.tier - b.tier ||
+        a.deadline.localeCompare(b.deadline) ||
+        b.stepsLeft - a.stepsLeft ||
+        a.order.reference.localeCompare(b.order.reference),
+    )
+    .slice(0, limit);
+}
