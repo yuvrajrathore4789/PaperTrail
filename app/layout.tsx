@@ -11,6 +11,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <nav>
           <strong>PaperTrail</strong>
           <Link href="/">Orders</Link>
+          <Link href="/pick">Today&apos;s 10</Link>
           <Link href="/status">Customer status page</Link>
         </nav>
         <main>{children}</main>
