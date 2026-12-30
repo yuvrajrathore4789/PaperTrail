@@ -18,4 +18,8 @@ describe("priority list", () => {
     const pick = picks.find((p) => p.order.reference === "PT-1011")!;
     expect(pick.deadline).toBe("2027-01-14"); // our due date is 22 Jan
   });
+    it("puts orders we can act on before ones waiting on the issuing office", () => {
+    const missed = picks.filter((p) => p.tier === 1).map((p) => p.order.reference);
+    expect(missed.at(-1)).toBe("PT-1001"); // submitted, so there is nothing for us to move
+  });
 });

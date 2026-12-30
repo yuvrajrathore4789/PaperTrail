@@ -7,6 +7,8 @@ export interface Pick {
   tier: 0 | 1 | 2;
   deadline: string;
   stepsLeft: number;
+  /** True when the next move belongs to the issuing office, not to us. */
+  waiting: boolean;
   why: string;
 }
 
@@ -24,12 +26,14 @@ function assess(order: Order, today: string): Pick {
   const span = `${days} working ${days === 1 ? "day" : "days"}`;
   const timing = tier === 1 ? `missed (${span} ago)` : deadline === today ? "today" : `in ${span}`;
 
+  const waiting = order.stage === "SUBMITTED";
+  const note = waiting ? " Waiting on the issuing office." : "";
   const hold = order.stage === "ON_HOLD" ? ` On hold: ${order.holdReason ?? "no reason recorded"}.` : "";
   const why =
     `${source[0].toUpperCase()}${source.slice(1)} ${formatDate(deadline)}, ${timing}. ` +
     `${stepsLeft} step(s) left after ${STAGE_LABELS[current]}.${hold}`;
 
-  return { order, tier, deadline, stepsLeft, why };
+    return { order, tier, deadline, stepsLeft, waiting, why };
 }
 
 /**
@@ -43,6 +47,7 @@ export function rankOrders(orders: Order[], today: string, limit = 10): Pick[] {
     .sort(
       (a, b) =>
         a.tier - b.tier ||
+        Number(a.waiting) - Number(b.waiting) ||
         a.deadline.localeCompare(b.deadline) ||
         b.stepsLeft - a.stepsLeft ||
         a.order.reference.localeCompare(b.order.reference),

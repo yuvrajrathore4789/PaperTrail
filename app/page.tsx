@@ -33,11 +33,15 @@ export default async function OrdersPage({
         Number(a.order.stage === "DELIVERED") - Number(b.order.stage === "DELIVERED") ||
         a.due.localeCompare(b.due),
     );
+    const count = (f: "LATE" | "AT_RISK") => all.filter((o) => flagFor(o, TODAY) === f).length;
 
   return (
     <>
       <h1>Orders</h1>
       <p>Today is {formatDate(TODAY)}.</p>
+      <p>
+        <Link href="/?flag=LATE">{count("LATE")} late</Link> · <Link href="/?flag=AT_RISK">{count("AT_RISK")} at risk</Link>
+      </p>
 
       {/* A plain GET form: filters live in the URL and can be bookmarked. */}
       <form>
