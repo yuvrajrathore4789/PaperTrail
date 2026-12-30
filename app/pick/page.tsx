@@ -18,7 +18,8 @@ export default async function PickPage({ searchParams }: { searchParams: Promise
     <>
       <h1>Today&apos;s 10</h1>
       <p>
-        Orders due today or within 2 working days come first, but 3 places are kept to but {lateSlots} places are kept for missed deadlines. The deadline is our due date or the customer&apos;s date, whichever is sooner.
+        Orders due today or within 2 working days come first, but {lateSlots} places are kept for missed deadlines. The
+        deadline is our due date or the customer&apos;s date, whichever is sooner.
       </p>
             <form>
         <label>
