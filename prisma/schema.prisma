@@ -1,0 +1,40 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model Order {
+  reference    String  @id
+  customerName String  @map("customer_name")
+  email        String
+  service      String
+  receivedOn   String  @map("received_on")
+  stage        String
+  stageSince   String  @map("stage_since")
+  neededBy     String? @map("needed_by")
+  heldFrom     String? @map("held_from")
+  holdReason   String? @map("hold_reason")
+  version      Int     @default(0)
+  events       Event[]
+
+  @@map("orders")
+}
+
+model Event {
+  id           Int     @id @default(autoincrement())
+  reference    String
+  fromStage    String  @map("from_stage")
+  toStage      String  @map("to_stage")
+  reason       String?
+  actor        String
+  businessDate String  @map("business_date")
+  createdAt    String  @map("created_at")
+  order        Order   @relation(fields: [reference], references: [reference])
+
+  @@index([reference])
+  @@map("events")
+}
