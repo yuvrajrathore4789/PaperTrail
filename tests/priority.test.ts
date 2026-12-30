@@ -22,4 +22,13 @@ describe("priority list", () => {
     const missed = picks.filter((p) => p.tier === 1).map((p) => p.order.reference);
     expect(missed.at(-1)).toBe("PT-1001"); // submitted, so there is nothing for us to move
   });
+
+    it("keeps 3 slots for late orders when there is a lot to save", () => {
+    const copies = (receivedOn: string, count: number) =>
+      Array.from({ length: count }, (_, i) => ({ ...orders[2], reference: `${receivedOn}-${i}`, receivedOn }));
+    const busy = [...copies("2027-01-07", 12), ...copies("2026-12-01", 5)]; // 12 savable, 5 late
+    const tiers = rankOrders(busy, "2027-01-11").map((p) => p.tier);
+    expect(tiers).toEqual([0, 0, 0, 0, 0, 0, 0, 1, 1, 1]);
+  });
+  
 });

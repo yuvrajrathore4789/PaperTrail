@@ -9,16 +9,28 @@ export const dynamic = "force-dynamic";
 
 const GROUPS = ["Save these now", "Already missed: recover", "Work ahead"];
 
-export default async function PickPage() {
-  const picks = rankOrders(await listOrders(getDb()), TODAY);
-
+export default async function PickPage({ searchParams }: { searchParams: Promise<{ late?: string }> }) {
+  const { late = "3" } = await searchParams;
+  // Anything unexpected typed into the URL falls back to 3.
+  const lateSlots = ["0", "1", "2", "3", "4", "5"].includes(late) ? Number(late) : 3;
+  const picks = rankOrders(await listOrders(getDb()), TODAY, 10, lateSlots);
   return (
     <>
       <h1>Today&apos;s 10</h1>
       <p>
-        First, orders whose deadline is today or within 2 working days. Then missed deadlines, oldest first. Then the
-        nearest upcoming. The deadline is our due date or the customer&apos;s date, whichever is sooner.
+        Orders due today or within 2 working days come first, but 3 places are kept to but {lateSlots} places are kept for missed deadlines. The deadline is our due date or the customer&apos;s date, whichever is sooner.
       </p>
+            <form>
+        <label>
+          Places kept for late orders{" "}
+          <select key={lateSlots} name="late" defaultValue={lateSlots}>
+            {[0, 1, 2, 3, 4, 5].map((n) => (
+              <option key={n} value={n}>{n}</option>
+            ))}
+          </select>
+        </label>
+        <button>Apply</button>
+      </form>
       <ol>
         {picks.map((p) => (
           <li key={p.order.reference}>

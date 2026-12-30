@@ -72,9 +72,9 @@ stateDiagram-v2
 
 ## Part 2: which 10?
 
-Delivered orders are left out. Each order's deadline is our due date or the customer's date, whichever is sooner. Orders due today or within 2 working days come first, because they can still be saved. Missed ones come next, oldest first, then the rest. Ties go to the order with more stages left. It is a simple sort, so she can see why each order was picked.
+Delivered orders are left out. Each order's deadline is our due date or the customer's date, whichever is sooner. Up to 7 places go to orders due today or within 2 working days, because they can still be saved. At least 3 go to missed deadlines, oldest first, so late customers are not forgotten. Spare places are filled from either group, then upcoming orders. Orders waiting on the issuing office go last in their group.
 
-**Where it picks badly:** it does not know whether she can act. PT-1001 is waiting on the issuing office but still takes a slot. An order with four stages left and due today may already be impossible.
+**Where it picks badly:** it does not know whether she can act. It assumes every submitted order needs nothing from us, but some may need chasing. An order with four stages left and due today may already be impossible.
 
 **What I'd ask her:** What does "working on" an order involve? How long does each stage take? Which stages are outside your control? Is a missed customer date worse than a missed target?
 
@@ -91,6 +91,6 @@ Claude helped me in writing code, tests and most of this README, including the d
 - No login, so the operations pages and API are open and names are not verified.
 - No limit on repeated guesses on the customer page.
 - Orders cannot be created or edited, and a wrong move cannot be undone.
-- No tests for the pages or API routes.
+- No tests for the pages.
 
 Time spent: about 5 hours.

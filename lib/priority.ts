@@ -36,12 +36,15 @@ function assess(order: Order, today: string): Pick {
     return { order, tier, deadline, stepsLeft, waiting, why };
 }
 
+/** Slots kept for missed deadlines, so late orders are never forgotten on a busy day. */
+const LATE_SLOTS = 3;
+
 /**
  * Deliberately a short sort rather than a weighted score, so it can be explained:
- * save what can still be saved, then recover what is missed, then work ahead.
+ * save what can still be saved, but always recover a few missed ones, then work ahead.
  */
-export function rankOrders(orders: Order[], today: string, limit = 10): Pick[] {
-  return orders
+export function rankOrders(orders: Order[], today: string, limit = 10, lateSlots = LATE_SLOTS): Pick[] {
+  const sorted = orders
     .filter((o) => o.stage !== "DELIVERED")
     .map((o) => assess(o, today))
     .sort(
@@ -51,6 +54,13 @@ export function rankOrders(orders: Order[], today: string, limit = 10): Pick[] {
         a.deadline.localeCompare(b.deadline) ||
         b.stepsLeft - a.stepsLeft ||
         a.order.reference.localeCompare(b.order.reference),
-    )
-    .slice(0, limit);
+    );
+
+  const savable = sorted.filter((p) => p.tier === 0);
+  const late = sorted.filter((p) => p.tier === 1);
+  const upcoming = sorted.filter((p) => p.tier === 2);
+
+  const first = savable.slice(0, limit - Math.min(lateSlots, late.length, limit));
+  // Any reserved slot that is not needed goes back to the other groups.
+  return [...first, ...late, ...savable.slice(first.length), ...upcoming].slice(0, limit);
 }
