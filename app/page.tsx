@@ -28,7 +28,11 @@ export default async function OrdersPage({
     .map((order) => ({ order, due: dueDate(order), flag: flagFor(order, TODAY) }))
     .filter((r) => !stage || r.order.stage === stage)
     .filter((r) => !flag || (flag === "any" ? r.flag !== null : r.flag === flag))
-    .sort((a, b) => a.due.localeCompare(b.due));
+    .sort(
+      (a, b) =>
+        Number(a.order.stage === "DELIVERED") - Number(b.order.stage === "DELIVERED") ||
+        a.due.localeCompare(b.due),
+    );
 
   return (
     <>
