@@ -1,0 +1,62 @@
+:root {
+  --ink: #18212f;
+  --muted: #667085;
+  --line: #e4e7ec;
+  --bg: #f6f7f9;
+  --card: #ffffff;
+  --brand: #1f4fd1;
+}
+
+* { box-sizing: border-box; }
+body { font-family: system-ui, "Segoe UI", sans-serif; margin: 0; color: var(--ink); background: var(--bg); line-height: 1.5; }
+a { color: var(--brand); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+nav { display: flex; gap: 1.5rem; flex-wrap: wrap; align-items: center; padding: 0.9rem 1.5rem; background: var(--card); border-bottom: 1px solid var(--line); }
+nav strong { font-size: 1.15rem; margin-right: 1rem; }
+nav a { color: var(--ink); font-weight: 500; }
+nav a:hover { color: var(--brand); }
+
+main { max-width: 78rem; margin: 0 auto; padding: 1.5rem; }
+h1 { margin: 0 0 0.25rem; font-size: 1.7rem; }
+h2 { font-size: 1.2rem; }
+
+form, .actions { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
+form { margin: 1rem 0; }
+
+input, select, button { font: inherit; font-size: 0.9rem; color: inherit; padding: 0.4rem 0.75rem; border: 1px solid #cfd4dc; border-radius: 6px; background: var(--card); }
+input { min-width: 15rem; }
+button { cursor: pointer; font-weight: 500; white-space: nowrap; }
+button:hover:not(:disabled) { border-color: var(--brand); color: var(--brand); }
+button:disabled { opacity: 0.5; cursor: wait; }
+:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+
+.scroll { overflow-x: auto; background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+th, td { text-align: left; vertical-align: middle; padding: 0.7rem 0.9rem; border-bottom: 1px solid var(--line); }
+th { background: #f9fafb; color: var(--muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; }
+tbody tr:last-child td { border-bottom: 0; }
+tbody tr:hover { background: #f5f8ff; }
+td .actions { flex-wrap: nowrap; }
+
+.badge { display: inline-block; border-radius: 999px; padding: 0.05rem 0.6rem; font-size: 0.75rem; font-weight: 600; white-space: nowrap; }
+.late { background: #fee4e2; color: #912018; }
+.risk { background: #fef0c7; color: #7a4a00; }
+.note { color: var(--muted); font-size: 0.8rem; }
+.error { color: #b42318; font-size: 0.85rem; }
+
+/* Today's 10 and history: each item as a card */
+main > ol:not(.steps), main > ul { padding: 0; list-style-position: inside; }
+main > ol:not(.steps) > li, main > ul > li { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 0.8rem 1rem; margin-bottom: 0.6rem; }
+main > ol:not(.steps) > li > p { display: inline; }
+main > ol:not(.steps) > li > .actions { margin-top: 0.5rem; }
+
+/* Customer status page */
+section { max-width: 36rem; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 0.5rem 1.5rem 1rem; }
+.steps { list-style: none; padding: 0; }
+.steps li { position: relative; padding: 0.35rem 0 0.35rem 1.75rem; color: var(--muted); }
+.steps li::before { content: ""; position: absolute; left: 0; top: 0.65rem; width: 0.8rem; height: 0.8rem; border-radius: 50%; border: 2px solid #cfd4dc; }
+.steps li.done { color: var(--ink); }
+.steps li.done::before { background: var(--brand); border-color: var(--brand); }
+.steps li.current { font-weight: 700; }
+.steps li.current::before { box-shadow: 0 0 0 4px #d9e3ff; }
